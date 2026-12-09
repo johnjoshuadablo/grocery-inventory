@@ -4,7 +4,7 @@
     {
       "name": "grocery-inventory",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["server.js"],
+      "runtimeArgs": ["local-server.js"],
       "port": 3000
     }
   ]

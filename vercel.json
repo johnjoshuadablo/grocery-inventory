@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "regions": ["hnd1"],
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }]
+}

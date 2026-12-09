@@ -1,13 +1,15 @@
 {
   "name": "grocery-inventory",
   "version": "1.0.0",
-  "description": "A simple local inventory app backed by SQLite.",
+  "description": "A simple inventory app backed by SQLite, locally or on Turso.",
   "private": true,
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node local-server.js"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
   }
 }

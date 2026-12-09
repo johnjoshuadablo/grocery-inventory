@@ -1,4 +1,8 @@
 inventory.db
-inventory.db-journal
+inventory.db-*
 node_modules/
+.vercel
+.env
+.env.*
 .DS_Store
+.env*

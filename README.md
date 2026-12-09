@@ -1,24 +1,36 @@
 # Grocery inventory
 
-A simple local inventory app. Track items, quantities, prices and low-stock levels in a SQLite database.
+A simple inventory app. Track items, quantities, prices and low-stock levels in a SQLite database – a local file on your computer, or a hosted [Turso](https://turso.tech) database when deployed to Vercel.
 
-## Run
+## Run locally
 
-Requires Node.js 22.13 or newer. There are no dependencies to install.
+Requires Node.js 22.
 
 ```bash
+npm install
 npm start
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. Data is saved to `inventory.db` in the project folder.
+
+Set `PORT` or `DB_PATH` to change the port or the database file.
+
+## Deploy to Vercel
+
+Vercel has no permanent disk, so the deployed app stores its data in Turso instead of a local file. It needs two environment variables, which the Turso integration from the Vercel Marketplace sets for you:
+
+- `TURSO_DATABASE_URL`
+- `TURSO_AUTH_TOKEN`
+
+The deployed app has no login. Anyone with the link can view and change the inventory.
 
 ## How it works
 
-- `server.js` – HTTP server and JSON API, using Node's built-in `node:sqlite` module.
 - `public/index.html` – the whole user interface in one page.
-- `inventory.db` – the SQLite database, created on first run and not committed to git.
-
-Set `PORT` or `DB_PATH` to change the port or the database location.
+- `lib/api.js` – the JSON API: routes and input validation.
+- `lib/db.js` – database access through the libSQL client (local file or Turso).
+- `local-server.js` – local server: serves `public/` and the API.
+- `api/index.js` – Vercel function that runs the same API; `vercel.json` routes `/api/*` to it.
 
 ## API
 
