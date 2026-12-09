@@ -1,0 +1,4 @@
+inventory.db
+inventory.db-journal
+node_modules/
+.DS_Store

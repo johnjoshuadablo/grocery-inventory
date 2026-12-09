@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery inventory</title>
+<style>
+:root{
+  --page:#f5f4ef;--surface:#ffffff;--neutral:#ecebe5;
+  --text:#1a1a19;--text-2:#5f5e5a;--text-3:#888780;
+  --border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.2);
+  --primary:#191919;--on-primary:#ffffff;--hover:rgba(0,0,0,.05);
+  --bg-success:#eaf3de;--text-success:#27500a;
+  --bg-warning:#faeeda;--text-warning:#854f0b;
+  --bg-danger:#fcebeb;--text-danger:#a32d2d;
+  --fill-danger:#c93a39;
+  --radius:8px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#141413;--surface:#1f1f1e;--neutral:#2a2a28;
+  --text:#ededea;--text-2:#b4b2a9;--text-3:#888780;
+  --border:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.22);
+  --primary:#efefef;--on-primary:#191919;--hover:rgba(255,255,255,.07);
+  --bg-success:#173404;--text-success:#c0dd97;
+  --bg-warning:#412402;--text-warning:#fac775;
+  --bg-danger:#501313;--text-danger:#f7c1c1;
+  --fill-danger:#e24b4a;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.ic{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{margin:0;background:var(--page);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{height:36px;padding:0 14px;border-radius:var(--radius);border:1px solid var(--border-strong);background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:hover{background:var(--hover)}
+button:active{transform:scale(.98)}
+button.primary{background:var(--primary);color:var(--on-primary);border-color:transparent}
+button.primary:hover{opacity:.88}
+button.danger{background:var(--fill-danger);color:#fff;border-color:transparent}
+button.danger:hover{opacity:.9}
+button[aria-busy="true"]{opacity:.6;pointer-events:none}
+input,select{height:36px;padding:0 10px;border-radius:var(--radius);border:1px solid var(--border-strong);background:var(--surface);min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #378add;outline-offset:1px}
+input[aria-invalid="true"]{border-color:var(--fill-danger)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--neutral);border-radius:var(--radius);padding:12px 14px}
+.stat .l{font-size:13px;color:var(--text-2)}
+.stat .v{font-size:24px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+.filters input{flex:1}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,2fr) 124px 100px 116px 72px;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--border);font-size:14px}
+.row.head{font-size:12px;color:var(--text-3);border-top:none}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qty{display:flex;align-items:center;gap:6px}
+.qty span{min-width:28px;text-align:center;font-weight:500}
+.step{width:28px;height:28px;padding:0}
+.icon{border:none;width:28px;height:28px;padding:0;color:var(--text-2)}
+.badge{font-size:12px;padding:3px 10px;border-radius:var(--radius);display:inline-block;white-space:nowrap}
+.badge.ok{background:var(--bg-success);color:var(--text-success)}
+.badge.low{background:var(--bg-warning);color:var(--text-warning)}
+.badge.out{background:var(--bg-danger);color:var(--text-danger)}
+.right{text-align:right}
+.actions{display:flex;justify-content:flex-end}
+.empty{padding:36px 20px;text-align:center}
+.empty h2{font-size:16px;font-weight:500;margin:0 0 4px}
+.empty p{font-size:14px;color:var(--text-2);margin:0 0 16px}
+.empty .btns{justify-content:center}
+.nomatch{padding:22px;text-align:center;font-size:14px;color:var(--text-2)}
+.btns{display:flex;justify-content:flex-end;gap:8px}
+dialog{border:1px solid var(--border);border-radius:12px;padding:20px;width:420px;max-width:calc(100vw - 32px);background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font-size:16px;font-weight:500;margin:0 0 14px}
+dialog p{font-size:14px;color:var(--text-2);margin:0 0 18px}
+dialog label{font-size:13px;color:var(--text-2);display:block;margin-bottom:4px}
+dialog input{width:100%}
+.f{margin-bottom:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:6px}
+.err{font-size:13px;color:var(--text-danger);min-height:20px;margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--primary);color:var(--on-primary);padding:10px 16px;border-radius:var(--radius);font-size:14px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .15s}
+.toast.show{opacity:1}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters{flex-wrap:wrap}.filters input{flex-basis:100%}.filters select{flex:1}
+  .row{grid-template-columns:minmax(0,1fr) 116px 64px}
+  .row.head .price-h,.row.head .status-h{display:none}
+  .row .price{display:none}
+  .row .status{grid-column:1/-1;grid-row:2}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4M13.5 6.5l4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></symbol>
+<symbol id="i-basket" viewBox="0 0 24 24"><path d="M7 10l5-6 5 6M21 10l-2 8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2l-2-8zM10 15a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <div class="top">
+    <h1 class="brand"><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#i-basket"/></svg>Grocery inventory</h1>
+    <button class="primary" id="add-btn"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>Add item</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="l">Items</div><div class="v" id="s-items">0</div></div>
+    <div class="stat"><div class="l">Low stock</div><div class="v" id="s-low" style="color:var(--text-warning)">0</div></div>
+    <div class="stat"><div class="l">Out of stock</div><div class="v" id="s-out" style="color:var(--text-danger)">0</div></div>
+    <div class="stat"><div class="l">Stock value</div><div class="v" id="s-val">₱0</div></div>
+  </div>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search items" aria-label="Search items" autocomplete="off">
+    <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="st" aria-label="Status">
+      <option value="">All statuses</option>
+      <option value="ok">In stock</option>
+      <option value="low">Low stock</option>
+      <option value="out">Out of stock</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div class="row head" id="head"><span>Item</span><span>Quantity</span><span class="right price-h">Price</span><span class="status-h">Status</span><span></span></div>
+    <div id="rows"></div>
+  </div>
+</div>
+
+<dialog id="item-dialog" aria-labelledby="item-title">
+  <form id="item-form" novalidate>
+    <h2 id="item-title">Add item</h2>
+    <div class="f"><label for="f-name">Name</label><input id="f-name" type="text" maxlength="100" placeholder="Jasmine rice 5 kg" autocomplete="off"></div>
+    <div class="g2">
+      <div><label for="f-cat">Category</label><input id="f-cat" type="text" maxlength="50" list="cat-list" placeholder="Pantry" autocomplete="off"><datalist id="cat-list"></datalist></div>
+      <div><label for="f-unit">Unit</label><input id="f-unit" type="text" maxlength="20" placeholder="bag" autocomplete="off"></div>
+    </div>
+    <div class="g3">
+      <div><label for="f-qty">Quantity</label><input id="f-qty" type="number" min="0" step="1" inputmode="numeric" placeholder="12"></div>
+      <div><label for="f-price">Price (₱)</label><input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="285"></div>
+      <div><label for="f-min">Low stock at</label><input id="f-min" type="number" min="0" step="1" inputmode="numeric" placeholder="5"></div>
+    </div>
+    <p class="err" id="item-err" role="alert"></p>
+    <div class="btns">
+      <button type="button" id="item-cancel">Cancel</button>
+      <button type="submit" class="primary" id="item-save">Save item</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="del-dialog" aria-labelledby="del-title">
+  <h2 id="del-title">Delete item</h2>
+  <p>This removes the item from your inventory. You can't undo it.</p>
+  <div class="btns">
+    <button type="button" id="del-cancel">Cancel</button>
+    <button type="button" class="danger" id="del-confirm">Delete item</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DEFAULT_CATEGORIES = ['Produce', 'Dairy', 'Pantry', 'Beverages', 'Frozen', 'Meat and seafood', 'Bakery', 'Snacks', 'Household'];
+  var STATUS = { ok: 'In stock', low: 'Low stock', out: 'Out of stock' };
+  var items = [];
+  var loaded = false;
+  var editingId = null;
+  var deletingId = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  var pesoWhole = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  var pesoCents = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function peso(v) {
+    var rounded = Math.round(v * 100) / 100;
+    return (Number.isInteger(rounded) ? pesoWhole : pesoCents).format(rounded);
+  }
+
+  function statusOf(item) {
+    if (item.quantity <= 0) return 'out';
+    return item.quantity <= item.lowStockAt ? 'low' : 'ok';
+  }
+
+  // Build DOM nodes without innerHTML, so item names can never inject markup.
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    for (var key in attrs || {}) {
+      if (key === 'text') node.textContent = attrs[key];
+      else if (key === 'class') node.className = attrs[key];
+      else node.setAttribute(key, attrs[key]);
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      if (arguments[i]) node.appendChild(arguments[i]);
+    }
+    return node;
+  }
+
+  function icon(name, size) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ic');
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', '#i-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  async function api(method, url, body) {
+    var res;
+    try {
+      res = await fetch(url, {
+        method: method,
+        headers: body ? { 'Content-Type': 'application/json' } : {},
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (e) {
+      throw new Error("Couldn't reach the app's server. Check that it's still running.");
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* no body */ }
+    if (!res.ok) throw new Error((data && data.error) || 'Something went wrong. Try again.');
+    return data;
+  }
+
+  var toastTimer;
+  function toast(message) {
+    var t = $('toast');
+    t.textContent = message;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  function sortItems() {
+    items.sort(function (a, b) {
+      return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.id - b.id;
+    });
+  }
+
+  function replaceItem(updated) {
+    items = items.map(function (i) { return i.id === updated.id ? updated : i; });
+  }
+
+  // ---------- Rendering ----------
+
+  function renderCategoryOptions() {
+    var select = $('cat');
+    var current = select.value;
+    var used = Array.from(new Set(items.map(function (i) { return i.category; })))
+      .sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: 'base' }); });
+
+    select.replaceChildren(el('option', { value: '', text: 'All categories' }));
+    used.forEach(function (c) { select.appendChild(el('option', { value: c, text: c })); });
+    select.value = used.indexOf(current) >= 0 ? current : '';
+
+    var suggestions = used.slice();
+    DEFAULT_CATEGORIES.forEach(function (c) {
+      var known = suggestions.some(function (u) { return u.toLowerCase() === c.toLowerCase(); });
+      if (!known) suggestions.push(c);
+    });
+    $('cat-list').replaceChildren.apply($('cat-list'), suggestions.map(function (c) { return el('option', { value: c }); }));
+  }
+
+  function renderStats() {
+    $('s-items').textContent = items.length;
+    $('s-low').textContent = items.filter(function (i) { return statusOf(i) === 'low'; }).length;
+    $('s-out').textContent = items.filter(function (i) { return statusOf(i) === 'out'; }).length;
+    $('s-val').textContent = peso(items.reduce(function (sum, i) { return sum + i.quantity * i.price; }, 0));
+  }
+
+  function renderRow(item) {
+    var status = statusOf(item);
+    var minus = el('button', { class: 'step', type: 'button', 'data-act': 'dec', 'aria-label': 'Decrease quantity of ' + item.name }, icon('minus', 14));
+    if (item.quantity <= 0) minus.disabled = true;
+
+    return el('div', { class: 'row', 'data-id': item.id },
+      el('div', { style: 'min-width:0' },
+        el('div', { class: 'name', text: item.name, title: item.name }),
+        el('div', { class: 'sub', text: item.category + ' · per ' + item.unit })),
+      el('div', { class: 'qty' },
+        minus,
+        el('span', { text: item.quantity }),
+        el('button', { class: 'step', type: 'button', 'data-act': 'inc', 'aria-label': 'Increase quantity of ' + item.name }, icon('plus', 14))),
+      el('span', { class: 'right price', text: peso(item.price) }),
+      el('span', { class: 'status' }, el('span', { class: 'badge ' + status, text: STATUS[status] })),
+      el('span', { class: 'actions' },
+        el('button', { class: 'icon', type: 'button', 'data-act': 'edit', 'aria-label': 'Edit ' + item.name }, icon('edit', 16)),
+        el('button', { class: 'icon', type: 'button', 'data-act': 'delete', 'aria-label': 'Delete ' + item.name }, icon('trash', 16))));
+  }
+
+  function render() {
+    renderStats();
+    renderCategoryOptions();
+
+    var rows = $('rows');
+    var query = $('q').value.trim().toLowerCase();
+    var category = $('cat').value;
+    var status = $('st').value;
+
+    if (!loaded) { rows.replaceChildren(); return; }
+
+    if (items.length === 0) {
+      $('head').hidden = true;
+      rows.replaceChildren(
+        el('div', { class: 'empty' },
+          el('h2', { text: 'Start your inventory' }),
+          el('p', { text: 'Add your first item, or load a few samples to try things out.' }),
+          el('div', { class: 'btns' },
+            el('button', { type: 'button', 'data-act': 'sample', text: 'Load sample items' }),
+            el('button', { type: 'button', class: 'primary', 'data-act': 'add', text: 'Add item' }))));
+      return;
+    }
+
+    $('head').hidden = false;
+    var visible = items.filter(function (i) {
+      if (query && (i.name + ' ' + i.category).toLowerCase().indexOf(query) < 0) return false;
+      if (category && i.category !== category) return false;
+      if (status && statusOf(i) !== status) return false;
+      return true;
+    });
+
+    if (visible.length === 0) {
+      rows.replaceChildren(el('div', { class: 'nomatch', text: 'No items match your search.' }));
+      return;
+    }
+    rows.replaceChildren.apply(rows, visible.map(renderRow));
+  }
+
+  // ---------- Add / edit dialog ----------
+
+  var FIELDS = ['f-name', 'f-cat', 'f-unit', 'f-qty', 'f-price', 'f-min'];
+
+  function clearFormError() {
+    $('item-err').textContent = '';
+    FIELDS.forEach(function (id) { $(id).removeAttribute('aria-invalid'); });
+  }
+
+  function openItemDialog(item) {
+    editingId = item ? item.id : null;
+    $('item-title').textContent = item ? 'Edit item' : 'Add item';
+    $('f-name').value = item ? item.name : '';
+    $('f-cat').value = item ? item.category : '';
+    $('f-unit').value = item ? item.unit : '';
+    $('f-qty').value = item ? item.quantity : '';
+    $('f-price').value = item ? item.price : '';
+    $('f-min').value = item ? item.lowStockAt : '';
+    clearFormError();
+    $('item-dialog').showModal();
+    $('f-name').focus();
+  }
+
+  function fail(id, message) {
+    $(id).setAttribute('aria-invalid', 'true');
+    $('item-err').textContent = message;
+    $(id).focus();
+    return null;
+  }
+
+  function readForm() {
+    clearFormError();
+    var name = $('f-name').value.trim();
+    var category = $('f-cat').value.trim();
+    var unit = $('f-unit').value.trim() || 'pc';
+    var qtyRaw = $('f-qty').value.trim();
+    var priceRaw = $('f-price').value.trim();
+    var minRaw = $('f-min').value.trim();
+
+    if (!name) return fail('f-name', 'Enter a name.');
+    if (!category) return fail('f-cat', 'Enter a category.');
+
+    var quantity = qtyRaw === '' ? 0 : Number(qtyRaw);
+    if (!$('f-qty').validity.valid || !Number.isInteger(quantity) || quantity < 0) {
+      return fail('f-qty', 'The quantity must be a whole number, 0 or more.');
+    }
+    var price = priceRaw === '' ? 0 : Number(priceRaw);
+    if ($('f-price').validity.badInput || !Number.isFinite(price) || price < 0) {
+      return fail('f-price', 'The price must be a number, 0 or more.');
+    }
+    var lowStockAt = minRaw === '' ? 0 : Number(minRaw);
+    if (!$('f-min').validity.valid || !Number.isInteger(lowStockAt) || lowStockAt < 0) {
+      return fail('f-min', 'The low stock level must be a whole number, 0 or more.');
+    }
+    return { name: name, category: category, unit: unit, quantity: quantity, price: price, lowStockAt: lowStockAt };
+  }
+
+  $('item-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var data = readForm();
+    if (!data) return;
+    var save = $('item-save');
+    save.setAttribute('aria-busy', 'true');
+    try {
+      if (editingId === null) {
+        items.push(await api('POST', '/api/items', data));
+        toast('Item added');
+      } else {
+        replaceItem(await api('PUT', '/api/items/' + editingId, data));
+        toast('Item saved');
+      }
+      sortItems();
+      $('item-dialog').close();
+      render();
+    } catch (err) {
+      $('item-err').textContent = err.message;
+    } finally {
+      save.removeAttribute('aria-busy');
+    }
+  });
+
+  FIELDS.forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      if ($(id).hasAttribute('aria-invalid')) clearFormError();
+    });
+  });
+  $('item-cancel').addEventListener('click', function () { $('item-dialog').close(); });
+  $('add-btn').addEventListener('click', function () { openItemDialog(null); });
+
+  // ---------- Delete dialog ----------
+
+  function openDeleteDialog(item) {
+    deletingId = item.id;
+    $('del-title').textContent = 'Delete ' + item.name + '?';
+    $('del-dialog').showModal();
+    $('del-cancel').focus();
+  }
+
+  $('del-cancel').addEventListener('click', function () { $('del-dialog').close(); });
+  $('del-confirm').addEventListener('click', async function () {
+    var btn = $('del-confirm');
+    btn.setAttribute('aria-busy', 'true');
+    try {
+      await api('DELETE', '/api/items/' + deletingId);
+      items = items.filter(function (i) { return i.id !== deletingId; });
+      toast('Item deleted');
+    } catch (err) {
+      toast(err.message);
+      await load();
+    } finally {
+      btn.removeAttribute('aria-busy');
+      $('del-dialog').close();
+      render();
+    }
+  });
+
+  // ---------- Row actions ----------
+
+  $('rows').addEventListener('click', async function (e) {
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'add') return openItemDialog(null);
+    if (act === 'sample') {
+      btn.setAttribute('aria-busy', 'true');
+      try {
+        items = await api('POST', '/api/sample', {});
+        toast('Sample items loaded');
+      } catch (err) {
+        toast(err.message);
+        await load();
+      }
+      return render();
+    }
+
+    var row = btn.closest('.row');
+    var id = Number(row.getAttribute('data-id'));
+    var item = items.find(function (i) { return i.id === id; });
+    if (!item) return;
+
+    if (act === 'edit') return openItemDialog(item);
+    if (act === 'delete') return openDeleteDialog(item);
+
+    if (act === 'inc' || act === 'dec') {
+      try {
+        replaceItem(await api('PATCH', '/api/items/' + id + '/quantity', { delta: act === 'inc' ? 1 : -1 }));
+      } catch (err) {
+        toast(err.message);
+        await load();
+      }
+      render();
+      var again = $('rows').querySelector('.row[data-id="' + id + '"] button[data-act="' + act + '"]');
+      if (again && !again.disabled) again.focus();
+    }
+  });
+
+  ['q', 'cat', 'st'].forEach(function (id) { $(id).addEventListener('input', render); });
+
+  // ---------- Start ----------
+
+  async function load() {
+    try {
+      items = await api('GET', '/api/items');
+      loaded = true;
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  load().then(render);
+})();
+</script>
+</body>
+</html>

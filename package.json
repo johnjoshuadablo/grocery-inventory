@@ -1,0 +1,13 @@
+{
+  "name": "grocery-inventory",
+  "version": "1.0.0",
+  "description": "A simple local inventory app backed by SQLite.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

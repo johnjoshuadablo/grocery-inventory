@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery inventory – mockup</title>
+<style>
+:root{
+  --page:#f5f4ef;--surface:#ffffff;--neutral:#ecebe5;
+  --text:#1a1a19;--text-2:#5f5e5a;--text-3:#888780;
+  --border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.2);
+  --primary:#191919;--on-primary:#ffffff;--hover:rgba(0,0,0,.05);
+  --bg-success:#eaf3de;--text-success:#27500a;
+  --bg-warning:#faeeda;--text-warning:#854f0b;
+  --bg-danger:#fcebeb;--text-danger:#a32d2d;
+  --radius:8px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#141413;--surface:#1f1f1e;--neutral:#2a2a28;
+  --text:#ededea;--text-2:#b4b2a9;--text-3:#888780;
+  --border:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.22);
+  --primary:#efefef;--on-primary:#191919;--hover:rgba(255,255,255,.07);
+  --bg-success:#173404;--text-success:#c0dd97;
+  --bg-warning:#412402;--text-warning:#fac775;
+  --bg-danger:#501313;--text-danger:#f7c1c1;
+}}
+*{box-sizing:border-box}
+.ic{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{margin:0;background:var(--page);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 48px}
+.note{font-size:12px;color:var(--text-3);margin:0 0 18px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500}
+button,input,select{font:inherit;color:inherit}
+button{height:36px;padding:0 14px;border-radius:var(--radius);border:1px solid var(--border-strong);background:transparent;cursor:pointer}
+button:hover{background:var(--hover)}
+button.primary{background:var(--primary);color:var(--on-primary);border-color:transparent}
+button.primary:hover{opacity:.88}
+input,select{height:36px;padding:0 10px;border-radius:var(--radius);border:1px solid var(--border-strong);background:var(--surface);min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid #378add;outline-offset:1px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--neutral);border-radius:var(--radius);padding:12px 14px}
+.stat .l{font-size:13px;color:var(--text-2)}
+.stat .v{font-size:24px;font-weight:500}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+.filters input{flex:1}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,2fr) 124px 90px 116px 72px;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--border);font-size:14px}
+.row.head{font-size:12px;color:var(--text-3);border-top:none}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--text-3)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty span{min-width:28px;text-align:center;font-weight:500}
+.step{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.icon{border:none;width:28px;height:28px;padding:0;color:var(--text-2)}
+.badge{font-size:12px;padding:3px 10px;border-radius:var(--radius);display:inline-block}
+.right{text-align:right}
+.actions{display:flex;justify-content:flex-end}
+.empty{display:none;padding:22px;text-align:center;font-size:14px;color:var(--text-2)}
+.section{font-size:13px;color:var(--text-3);margin:28px 0 8px}
+.stage{background:var(--neutral);border-radius:12px;padding:28px;display:flex;justify-content:center}
+.dialog{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;width:420px;max-width:100%}
+.dialog h2{font-size:16px;font-weight:500;margin:0 0 14px}
+.dialog label{font-size:13px;color:var(--text-2);display:block;margin-bottom:4px}
+.dialog input,.dialog select{width:100%}
+.f{margin-bottom:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.btns{display:flex;justify-content:flex-end;gap:8px}
+@media (max-width:640px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters{flex-wrap:wrap}.filters input{flex-basis:100%}.filters select{flex:1}
+  .row{grid-template-columns:minmax(0,1fr) 116px 64px}
+  .row .price,.row .status-h,.row .price-h{display:none}
+  .row .status{grid-column:1/3}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4M13.5 6.5l4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></symbol>
+<symbol id="i-basket" viewBox="0 0 24 24"><path d="M7 10l5-6 5 6M21 10l-2 8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2l-2-8zM10 15a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/></symbol>
+</defs></svg>
+<div class="wrap">
+  <p class="note">Mockup only – sample data, nothing is saved.</p>
+
+  <div class="top">
+    <div class="brand"><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#i-basket"/></svg>Grocery inventory</div>
+    <button class="primary"><svg class="ic" width="16" height="16" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><use href="#i-plus"/></svg>Add item</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="l">Items</div><div class="v" id="s-items">8</div></div>
+    <div class="stat"><div class="l">Low stock</div><div class="v" id="s-low" style="color:var(--text-warning)">2</div></div>
+    <div class="stat"><div class="l">Out of stock</div><div class="v" id="s-out" style="color:var(--text-danger)">1</div></div>
+    <div class="stat"><div class="l">Stock value</div><div class="v" id="s-val">₱0</div></div>
+  </div>
+
+  <div class="filters">
+    <input id="q" type="text" placeholder="Search items" aria-label="Search items">
+    <select id="cat" aria-label="Category"><option value="">All categories</option><option>Produce</option><option>Dairy</option><option>Pantry</option><option>Beverages</option><option>Frozen</option></select>
+    <select id="st" aria-label="Status"><option value="">All statuses</option><option value="ok">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select>
+  </div>
+
+  <div class="card">
+    <div class="row head"><span>Item</span><span>Quantity</span><span class="right price-h">Price</span><span class="status-h">Status</span><span></span></div>
+    <div id="rows"></div>
+    <div id="empty" class="empty">No items match your search.</div>
+  </div>
+
+  <div class="section">Add / edit item dialog</div>
+  <div class="stage">
+    <div class="dialog">
+      <h2>Add item</h2>
+      <div class="f"><label for="d-name">Name</label><input id="d-name" type="text" placeholder="Jasmine rice 5 kg"></div>
+      <div class="g2">
+        <div><label for="d-cat">Category</label><select id="d-cat"><option>Pantry</option><option>Produce</option><option>Dairy</option><option>Beverages</option><option>Frozen</option></select></div>
+        <div><label for="d-unit">Unit</label><input id="d-unit" type="text" placeholder="bag"></div>
+      </div>
+      <div class="g3">
+        <div><label for="d-qty">Quantity</label><input id="d-qty" type="number" placeholder="12"></div>
+        <div><label for="d-price">Price (₱)</label><input id="d-price" type="number" placeholder="285"></div>
+        <div><label for="d-min">Low stock at</label><input id="d-min" type="number" placeholder="5"></div>
+      </div>
+      <div class="btns"><button>Cancel</button><button class="primary">Save item</button></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var items=[
+    {n:'Jasmine rice 5 kg',c:'Pantry',u:'bag',q:14,p:285,m:5},
+    {n:'Fresh milk 1 L',c:'Dairy',u:'carton',q:3,p:98,m:6},
+    {n:'Eggs, medium',c:'Dairy',u:'tray',q:9,p:240,m:4},
+    {n:'Bananas, lakatan',c:'Produce',u:'kg',q:0,p:95,m:5},
+    {n:'Canned tuna 155 g',c:'Pantry',u:'can',q:42,p:38,m:12},
+    {n:'Cooking oil 1 L',c:'Pantry',u:'bottle',q:4,p:112,m:6},
+    {n:'Bottled water 500 mL',c:'Beverages',u:'bottle',q:60,p:15,m:24},
+    {n:'Frozen chicken nuggets',c:'Frozen',u:'pack',q:7,p:189,m:3}
+  ];
+  var S={ok:['In stock','success'],low:['Low stock','warning'],out:['Out of stock','danger']};
+  function $(id){return document.getElementById(id)}
+  function st(i){return i.q<=0?'out':i.q<=i.m?'low':'ok'}
+  function peso(v){return '₱'+Math.round(v).toLocaleString()}
+  function draw(){
+    var q=$('q').value.toLowerCase(),c=$('cat').value,s=$('st').value,h='',shown=0;
+    items.forEach(function(i,k){
+      if((q&&i.n.toLowerCase().indexOf(q)<0)||(c&&i.c!==c)||(s&&st(i)!==s))return;
+      shown++;
+      var b=S[st(i)];
+      h+='<div class="row"><div style="min-width:0"><div class="name">'+i.n+'</div><div class="sub">'+i.c+' · per '+i.u+'</div></div>'+
+        '<div class="qty"><button class="step" data-k="'+k+'" data-d="-1" aria-label="Decrease quantity"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-minus"/></svg></button><span>'+i.q+'</span><button class="step" data-k="'+k+'" data-d="1" aria-label="Increase quantity"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg></button></div>'+
+        '<span class="right price">'+peso(i.p)+'</span>'+
+        '<span class="status"><span class="badge" style="background:var(--bg-'+b[1]+');color:var(--text-'+b[1]+')">'+b[0]+'</span></span>'+
+        '<span class="actions"><button class="icon" aria-label="Edit item"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="icon" aria-label="Delete item"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-trash"/></svg></button></span></div>';
+    });
+    $('rows').innerHTML=h;
+    $('empty').style.display=shown?'none':'block';
+    $('s-items').textContent=items.length;
+    $('s-low').textContent=items.filter(function(i){return st(i)==='low'}).length;
+    $('s-out').textContent=items.filter(function(i){return st(i)==='out'}).length;
+    $('s-val').textContent=peso(items.reduce(function(a,i){return a+i.q*i.p},0));
+  }
+  $('rows').addEventListener('click',function(e){
+    var b=e.target.closest('.step');if(!b)return;
+    var i=items[+b.dataset.k];i.q=Math.max(0,i.q+(+b.dataset.d));draw();
+  });
+  ['q','cat','st'].forEach(function(id){$(id).addEventListener('input',draw)});
+  draw();
+})();
+</script>
+</body>
+</html>
